@@ -40,7 +40,7 @@ function BigWigAutocomplete() {
 
 	const containerClasses = [];
 	const ENDPOINT = 'https://antifascistscience.club/grotter/bigwig990/';
-
+	
 	let _i = 0;
 	let _numFiles = 0;
 	let _bigwigs = {};

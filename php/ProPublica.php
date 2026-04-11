@@ -2,6 +2,7 @@
 	
 	class ProPublica {
 		private $_domain = 'https://projects.propublica.org';
+		private $_xmlDomain = 'https://gt990datalake-rawdata.s3.amazonaws.com/EfileData/XmlFiles/';
 
 		public function __construct () {
 			//
@@ -78,7 +79,16 @@
 		}
 
 		public function getXML ($path) {
-			return file_get_contents($this->_domain . $path);
+			$queryString = strpos($path, '?') !== false ? substr($path, strpos($path, '?') + 1) : $path;
+
+			parse_str($queryString, $pathParams);
+
+			if (isset($pathParams['object_id'])) {
+				$objectId = $pathParams['object_id'];
+				return file_get_contents($this->_xmlDomain . $objectId . '_public.xml');
+			}
+
+			return false;
 		}
 	}
 
