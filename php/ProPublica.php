@@ -84,7 +84,7 @@
 			parse_str($queryString, $pathParams);
 
 			if (isset($pathParams['object_id'])) {
-				$objectId = $pathParams['object_id'];
+				$objectId = intval($pathParams['object_id']);
 				return file_get_contents($this->_xmlDomain . $objectId . '_public.xml');
 			}
 
