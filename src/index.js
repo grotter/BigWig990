@@ -44,8 +44,16 @@ function BigWigAutocomplete() {
 	let _i = 0;
 	let _numFiles = 0;
 	let _bigwigs = {};
+	let _scheduleJData = {};
 
 	const currencyFormatter = (params) => {
+		return '$' + Math.floor(params.value).toLocaleString();
+	};
+
+	const scheduleJFormatter = (params) => {
+		if (params.value === null || params.value === undefined) {
+			return '-';
+		}
 		return '$' + Math.floor(params.value).toLocaleString();
 	};
 
@@ -74,7 +82,8 @@ function BigWigAutocomplete() {
 					year: parseInt(i),
 					name: person.name,
 					title: person.title,
-					totalComp: person.comp + person.compOther
+					totalComp: person.comp + person.compOther,
+					scheduleJComp: _scheduleJData[i] && _scheduleJData[i][person.name] ? _scheduleJData[i][person.name] : null
 				});
 			}
 		}
@@ -107,6 +116,10 @@ function BigWigAutocomplete() {
 				{
 					key: 'totalComp',
 					maxWidth: 200
+				},
+				{
+					key: 'scheduleJComp',
+					maxWidth: 250
 				}
 			]
 		});
@@ -126,6 +139,24 @@ function BigWigAutocomplete() {
 		}
 
 		if (!_bigwigs[year]) _bigwigs[year] = [];
+		if (!_scheduleJData[year]) _scheduleJData[year] = {};
+
+		// Extract Schedule J Part II data if available
+		if (data.Return.ReturnData.hasOwnProperty('IRS990ScheduleJ')) {
+			const scheduleJ = data.Return.ReturnData.IRS990ScheduleJ;
+			if (scheduleJ.hasOwnProperty('RltdOrgOfficerTrstKeyEmplGrp')) {
+				let schedJEmployees = scheduleJ.RltdOrgOfficerTrstKeyEmplGrp;
+				if (!Array.isArray(schedJEmployees)) schedJEmployees = [schedJEmployees];
+
+				schedJEmployees.forEach(emp => {
+					if (emp.hasOwnProperty('PersonNm') && emp.hasOwnProperty('TotalCompensationFilingOrgAmt')) {
+						const name = emp.PersonNm._text;
+						const total = parseInt(emp.TotalCompensationFilingOrgAmt._text);
+						_scheduleJData[year][name] = total;
+					}
+				});
+			}
+		}
 
 		// bigwigs
 		var bigwigs = {};
@@ -525,6 +556,10 @@ function BigWigAutocomplete() {
 								{
 									colId: 'totalComp',
 									maxWidth: 200
+								},
+								{
+									colId: 'scheduleJComp',
+									maxWidth: 250
 								}
 							]
 						}
@@ -539,6 +574,11 @@ function BigWigAutocomplete() {
 								headerName: 'Compensation',
 								sort: 'desc',
 								valueFormatter: currencyFormatter
+							},
+							{
+								field: 'scheduleJComp',
+								headerName: 'Compensation (Schedule J)',
+								valueFormatter: scheduleJFormatter
 							},
 						]
 					}
