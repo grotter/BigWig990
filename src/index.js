@@ -39,7 +39,7 @@ function BigWigAutocomplete() {
 	const previousController = useRef();
 
 	const containerClasses = [];
-	const ENDPOINT = 'https://antifascistscience.club/grotter/bigwig990/';
+	const ENDPOINT = 'https://utility.calacademy.org/grotter/bigwig990/';
 	
 	let _i = 0;
 	let _numFiles = 0;
